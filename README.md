@@ -6,7 +6,7 @@ A small Python job feed built from the 325 fictional posts in `data/jobs.json`. 
 
 ```bash
 pip install -r requirements.txt
-pytest -q
+python -m pytest -q
 ```
 
 All **15 tests pass**.

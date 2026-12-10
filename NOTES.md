@@ -7,4 +7,4 @@
 - Data: 325 posts -> 231 unique -> 164 fresher posts (224 before dedupe).
 - Discarded: URL/tracking-param stripping (dedupe key ignores URLs); frontend track intentionally not built (backend track chosen).
 - Not deployed: no host account/credentials available, so there is no live URL.
-- Verification: `pytest -q` -> 15 passed.
+- Verification: `python -m pytest -q` -> 15 passed.
