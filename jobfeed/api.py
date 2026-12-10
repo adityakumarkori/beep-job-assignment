@@ -25,7 +25,7 @@ def health():
 @app.get("/jobs")
 def jobs(
     city: Optional[str] = None,
-    role: Optional[str] = None,
+    q: Optional[str] = None,
     fresher_only: bool = True,
 ):
-    return search(_jobs(), city=city, role_contains=role, fresher_only=fresher_only)
+    return search(_jobs(), city=city, role_contains=q, fresher_only=fresher_only)
