@@ -16,6 +16,7 @@ Endpoints (JSON, sorted newest first):
 
 - `GET /health` → `{"status": "ok"}`
 - `GET /jobs?city=Pune&q=analyst&fresher_only=true` → matching jobs (city is alias/case-insensitive, `q` matches the title, `fresher_only` defaults to `true`)
+- `q` must be at least 3 characters when provided. `limit` (1-200) and `offset` paginate; `X-Total-Count` is the unpaginated total.
 
 ```
 curl "http://127.0.0.1:8000/jobs?city=Pune&q=analyst"

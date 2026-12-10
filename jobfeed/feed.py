@@ -24,11 +24,18 @@ def is_fresher(job):
     y = min_years(job["experience"])
     return y is not None and y <= 1
 
+def _dedupe_key(job):
+    return (
+        job["company"].strip().casefold(),
+        job["title"].strip().casefold(),
+        normalize_city(job["city"]).casefold(),
+    )
+
 def dedupe(jobs):
     """Remove the same post listed twice (same company + title + city)."""
     seen, out = set(), []
     for j in jobs:
-        k = (j["company"].strip().lower(), j["title"].strip().lower(), normalize_city(j["city"]).lower())
+        k = _dedupe_key(j)
         if k not in seen:
             seen.add(k)
             out.append(j)
@@ -37,17 +44,43 @@ def dedupe(jobs):
 def fresher_feed(jobs):
     return [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs) if is_fresher(j)]
 
+def build_index(jobs):
+    """Normalize and dedupe once, sorted newest first, for repeated queries."""
+    seen, entries = set(), []
+    for j in jobs:
+        k = _dedupe_key(j)
+        if k in seen:
+            continue
+        seen.add(k)
+        entries.append((
+            j,
+            normalize_city(j["city"]).casefold(),
+            j["title"].casefold(),
+            is_fresher(j),
+        ))
+    entries.sort(key=lambda e: e[0]["posted_on"], reverse=True)
+    return entries
+
+def search_index(index, city=None, role_contains=None, fresher_only=True):
+    """Query a prebuilt index; keeps the same rules as search()."""
+    target_city = normalize_city(city).casefold() if city else None
+    role = role_contains.strip().casefold() if role_contains else None
+    out = []
+    for job, job_city, title, fresher in index:
+        if fresher_only and not fresher:
+            continue
+        if target_city and job_city != target_city:
+            continue
+        if role and role not in title:
+            continue
+        out.append(job)
+    return out
+
 def search(jobs, city=None, role_contains=None, fresher_only=True):
     """Filter jobs, keep original records, and return newest first."""
-    target_city = normalize_city(city).lower() if city else None
-    role = role_contains.strip().lower() if role_contains else None
-    out = []
-    for j in dedupe(jobs):
-        if fresher_only and not is_fresher(j):
-            continue
-        if target_city and normalize_city(j["city"]).lower() != target_city:
-            continue
-        if role and role not in j["title"].lower():
-            continue
-        out.append(j)
-    return sorted(out, key=lambda j: j["posted_on"], reverse=True)
+    return search_index(
+        build_index(jobs),
+        city=city,
+        role_contains=role_contains,
+        fresher_only=fresher_only,
+    )
